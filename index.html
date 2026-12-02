@@ -1,992 +1,309 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101721">
+  <meta name="theme-color" content="#f7f9f5">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SmartChess">
   <title>SmartChess</title>
   <style>
     :root {
-      color-scheme: dark;
-      --page: #101721;
-      --panel: #192330;
-      --border: #293747;
-      --text: #edf2f7;
-      --muted: #9cabb9;
-      --accent: #58cc02;
-      --accent-dark: #46a302;
-      --light-square: #e8f4bd;
-      --dark-square: #58cc02;
-      --last-light: #ffdf7d;
-      --last-dark: #ffc800;
-      --frame: #58cc02;
-      --input: #202c39;
-      --shadow: rgba(0,0,0,.2);
-    }
-
-    html[data-theme="light"] {
       color-scheme: light;
-      --page: #f7fbf2;
-      --panel: #ffffff;
-      --border: #dfe7d5;
-      --text: #394b35;
-      --muted: #71806d;
-      --input: #f7fbf2;
-      --shadow: rgba(46,92,25,.1);
+      --page: #f7f9f5;
+      --card: #fff;
+      --ink: #3c493d;
+      --muted: #788477;
+      --line: #e2e8df;
+      --green: #58cc02;
+      --green-shadow: #46a302;
+      --white-square: #fff;
+      --gray-square: #cbd2d8;
+      --gold: #ffe27a;
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      margin: 0;
-      color: var(--text);
-      background: var(--page);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    button, select { font: inherit; }
-
-    .app {
-      width: min(1050px, 100%);
-      margin: 0 auto;
-      padding: 18px 22px max(28px, env(safe-area-inset-bottom));
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .brand-icon {
-      display: grid;
-      width: 44px;
-      height: 44px;
-      place-items: center;
-      border-radius: 14px;
-      color: white;
-      background: var(--accent);
-      box-shadow: 0 4px 0 var(--accent-dark);
-      font-size: 25px;
-    }
-
-    h1 { margin: 0; font-size: 22px; }
-    .subtitle { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
-
-    .theme-button, .button, select {
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      background: var(--panel);
-      font-weight: 700;
-    }
-
-    .theme-button {
-      min-height: 40px;
-      padding: 8px 12px;
-      cursor: pointer;
-    }
-
-    .screen { display: none; }
-    .screen.active { display: block; }
-
-    .setup-card, .panel {
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      background: var(--panel);
-      box-shadow: 0 12px 30px var(--shadow);
-    }
-
-    .setup-card {
-      width: min(560px, 100%);
-      margin: 32px auto;
-      padding: clamp(20px, 5vw, 36px);
-    }
-
-    .setup-card h2 { margin: 0 0 8px; font-size: 24px; }
-    .intro { margin: 0 0 23px; color: var(--muted); line-height: 1.6; }
-
-    .field { display: grid; gap: 7px; margin: 16px 0; }
-    .field label { font-size: 13px; font-weight: 750; }
-
-    select {
-      width: 100%;
-      min-height: 46px;
-      padding: 9px 12px;
-      background: var(--input);
-    }
-
-    .help {
-      margin: 7px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .button {
-      min-height: 44px;
-      padding: 9px 14px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .button.primary {
-      width: 100%;
-      margin-top: 12px;
-      border-color: var(--accent-dark);
-      color: #17320d;
-      background: var(--accent);
-      box-shadow: 0 4px 0 var(--accent-dark);
-      font-size: 15px;
-      font-weight: 850;
-    }
-
-    .button.primary:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 var(--accent-dark);
-    }
-
-    .game-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 660px) minmax(240px, 1fr);
-      align-items: start;
-      gap: 20px;
-    }
-
-    .player-card, .panel {
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      background: var(--panel);
-    }
-
-    .player-card {
-      display: flex;
-      min-height: 58px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      margin-bottom: 9px;
-    }
-
-    .player-info { display: flex; align-items: center; gap: 10px; }
-
-    .player-icon {
-      display: grid;
-      width: 36px;
-      height: 36px;
-      place-items: center;
-      border-radius: 11px;
-      background: rgba(88,204,2,.12);
-      font-family: "Segoe UI Symbol", "Apple Symbols", serif;
-      font-size: 24px;
-    }
-
-    .player-name { font-size: 14px; font-weight: 800; }
-    .player-caption { margin-top: 2px; color: var(--muted); font-size: 11px; }
-    .turn { color: var(--muted); font-size: 12px; font-weight: 750; }
-    .player-card.active .turn { color: var(--accent); }
-
-    .board-frame {
-      width: 100%;
-      padding: 9px;
-      border-radius: 21px;
-      background: var(--frame);
-      box-shadow: 0 7px 0 var(--accent-dark), 0 16px 30px var(--shadow);
-    }
-
-    /* The board stays square and always keeps the same orientation. */
-    .board {
-      display: grid;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      grid-template-rows: repeat(8, minmax(0, 1fr));
-      overflow: hidden;
-      border-radius: 13px;
-      touch-action: manipulation;
-      user-select: none;
-    }
-
-    .square {
-      position: relative;
-      display: grid;
-      min-width: 0;
-      min-height: 0;
-      place-items: center;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .square.light { background: var(--light-square); }
-    .square.dark { background: var(--dark-square); }
-    .square.last.light { background: var(--last-light); }
-    .square.last.dark { background: var(--last-dark); }
-    .square.selected { background: #ffd900; }
-    .square.in-check { background: #ff7474 !important; }
-
-    .square:focus-visible {
-      z-index: 4;
-      outline: 3px solid white;
-      outline-offset: -4px;
-    }
-
-    .piece {
-      z-index: 2;
-      font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", serif;
-      font-size: clamp(30px, 7.5vw, 64px);
-      line-height: 1;
-      pointer-events: none;
-      filter: drop-shadow(0 3px 0 rgba(46,92,25,.2));
-    }
-
-    .piece.white {
-      color: #fff;
-      -webkit-text-stroke: 1px #fff;
-      text-shadow: 0 2px 0 #b7c5a7, 0 4px 7px rgba(46,92,25,.3);
-    }
-
-    .piece.black {
-      color: #344b3b;
-      -webkit-text-stroke: 1px #344b3b;
-      text-shadow: 0 2px 0 #1d3024, 0 4px 7px rgba(46,92,25,.3);
-    }
-
-    .move-dot {
-      position: absolute;
-      z-index: 3;
-      width: 23%;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: rgba(46,92,25,.32);
-      pointer-events: none;
-    }
-
-    .square.capture::before {
-      position: absolute;
-      z-index: 3;
-      inset: 5%;
-      border: clamp(3px, .7vw, 6px) solid rgba(46,92,25,.32);
-      border-radius: 50%;
-      content: "";
-      pointer-events: none;
-    }
-
-    .coordinate {
-      position: absolute;
-      z-index: 4;
-      color: rgba(46,92,25,.65);
-      font-size: clamp(8px, 1.4vw, 11px);
-      font-weight: 900;
-      pointer-events: none;
-    }
-
-    .coordinate.rank { top: 3px; left: 4px; }
-    .coordinate.file { right: 4px; bottom: 3px; }
-    .square.dark .coordinate { color: rgba(255,255,255,.82); }
-
-    .board-hint {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px 3px 2px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .side { display: grid; gap: 12px; }
-    .panel { padding: 16px; }
-    .panel h2 { margin: 0 0 12px; font-size: 14px; }
-
-    .status-box {
-      padding: 12px;
-      border: 2px solid rgba(88,204,2,.18);
-      border-radius: 13px;
-      background: rgba(88,204,2,.07);
-    }
-
-    .status-title { margin: 0 0 5px; font-size: 14px; font-weight: 850; }
-    .status-detail { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .actions .button { padding-inline: 8px; }
-    .button:disabled { opacity: .45; cursor: not-allowed; }
-
-    .moves-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .moves-row + .moves-row { margin-top: 9px; }
-    .move-value { color: var(--text); font-weight: 800; }
-
-    .tiny-note {
-      margin: 10px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-    }
-
-    .promotion-modal {
-      position: fixed;
-      z-index: 10;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(0,0,0,.7);
-    }
-
-    .promotion-modal.open { display: flex; }
-
-    .promotion-dialog {
-      width: min(350px,100%);
-      padding: 22px;
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      background: var(--panel);
-      text-align: center;
-    }
-
-    .promotion-dialog h2 { margin: 0 0 7px; }
-    .promotion-dialog p { margin: 0 0 15px; color: var(--muted); font-size: 13px; }
-
-    .promotion-options {
-      display: grid;
-      grid-template-columns: repeat(4,1fr);
-      gap: 8px;
-    }
-
-    .promotion-choice {
-      display: grid;
-      aspect-ratio: 1;
-      place-items: center;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      background: var(--input);
-      cursor: pointer;
-      font-family: "Segoe UI Symbol", "Apple Symbols", serif;
-      font-size: 40px;
-    }
-
-    @media (max-width: 800px) {
-      .app { width: min(680px,100%); padding: 15px 14px 26px; }
-      .game-layout { grid-template-columns: 1fr; gap: 13px; }
-      .side { grid-template-columns: 1fr 1fr; }
-      .side .panel:first-child { grid-column: 1 / -1; }
-    }
-
-    @media (max-width: 480px) {
-      .app { padding: 12px 10px 24px; }
-      header { margin-bottom: 14px; }
-      .brand-icon { width: 40px; height: 40px; }
-      .badge { display: none; }
-      .setup-card { margin: 18px auto; padding: 20px; }
-      .board-frame { padding: 6px; border-radius: 16px; }
-      .board { border-radius: 10px; }
-      .piece { font-size: clamp(29px, 9vw, 43px); }
-      .side { grid-template-columns: 1fr; }
-      .side .panel:first-child { grid-column: auto; }
-      .panel { padding: 14px; }
-    }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--page); color: var(--ink); font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,select { font: inherit; }
+    .app { width: min(1050px,100%); margin: auto; padding: 18px 20px max(28px,env(safe-area-inset-bottom)); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .brand { display:flex; align-items:center; gap:11px; }
+    .mark { display:grid; place-items:center; width:44px; height:44px; border-radius:15px; color:white; background:var(--green); box-shadow:0 4px 0 var(--green-shadow); font-size:26px; }
+    h1 { margin:0; font-size:22px; }
+    .subtitle { margin:3px 0 0; color:var(--muted); font-size:13px; }
+    .screen { display:none; }
+    .screen.active { display:block; }
+    .card { border:2px solid var(--line); border-radius:20px; background:var(--card); box-shadow:0 8px 0 #e8ede5; }
+    .setup { width:min(560px,100%); margin:34px auto; padding:clamp(20px,5vw,36px); }
+    .setup h2 { margin:0 0 8px; font-size:25px; }
+    .intro { margin:0 0 22px; color:var(--muted); line-height:1.55; }
+    .field { display:grid; gap:7px; margin:16px 0; }
+    label { font-size:13px; font-weight:800; }
+    select { width:100%; min-height:46px; padding:9px 12px; border:2px solid var(--line); border-radius:12px; color:var(--ink); background:#fff; font-weight:700; }
+    .help { margin:2px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .btn { min-height:44px; padding:9px 14px; border:2px solid var(--line); border-radius:12px; color:var(--ink); background:white; font-weight:800; cursor:pointer; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .btn.primary { width:100%; margin-top:12px; border-color:var(--green-shadow); color:#17320d; background:var(--green); box-shadow:0 4px 0 var(--green-shadow); font-size:15px; }
+    .btn.primary:active { transform:translateY(3px); box-shadow:0 1px 0 var(--green-shadow); }
+    .game { display:grid; grid-template-columns:minmax(0,660px) minmax(230px,1fr); align-items:start; gap:20px; }
+    .player { display:flex; min-height:56px; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; margin-bottom:9px; }
+    .player-info { display:flex; align-items:center; gap:10px; }
+    .avatar { display:grid; width:36px; height:36px; place-items:center; border-radius:12px; background:#eff8e9; font-size:23px; }
+    .player-name { font-size:14px; font-weight:850; }
+    .player-caption,.turn { color:var(--muted); font-size:11px; }
+    .turn { font-size:12px; font-weight:800; }
+    .player.active .turn { color:#398a0b; }
+    .board-frame { width:100%; padding:9px; border-radius:20px; background:var(--green); box-shadow:0 7px 0 var(--green-shadow),0 15px 28px rgba(58,100,47,.12); }
+    /* Fixed square board; it never flips on a player's turn. */
+    .board { display:grid; width:100%; aspect-ratio:1; grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr)); overflow:hidden; border-radius:12px; touch-action:manipulation; user-select:none; }
+    .square { position:relative; display:grid; min-width:0; min-height:0; place-items:center; padding:0; border:0; border-radius:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .square.light { background:var(--white-square); }
+    .square.dark { background:var(--gray-square); }
+    .square.last.light,.square.last.dark { background:var(--gold); }
+    .square.selected { background:#f6d84b; }
+    .square.in-check { background:#ff8a80!important; }
+    .square:focus-visible { z-index:4; outline:3px solid #337c10; outline-offset:-4px; }
+    .piece { z-index:2; font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",serif; font-size:clamp(30px,7.5vw,64px); line-height:1; pointer-events:none; }
+    .piece.white { color:#fff; -webkit-text-stroke:1px #7b858b; text-shadow:0 2px 1px #78828a,0 4px 6px #0003; }
+    .piece.black { color:#28323a; -webkit-text-stroke:1px #28323a; text-shadow:0 3px 5px #0003; }
+    .dot { position:absolute; z-index:3; width:23%; aspect-ratio:1; border-radius:50%; background:#37434a55; pointer-events:none; }
+    .square.capture:before { position:absolute; z-index:3; inset:5%; border:clamp(3px,.7vw,6px) solid #37434a66; border-radius:50%; content:""; pointer-events:none; }
+    .coord { position:absolute; z-index:4; color:#46515b; font-size:clamp(8px,1.4vw,11px); font-weight:900; pointer-events:none; }
+    .rank { top:3px; left:4px; } .file { right:4px; bottom:3px; }
+    .board-hint { display:flex; justify-content:space-between; gap:8px; padding:10px 3px 2px; color:var(--muted); font-size:11px; }
+    .side { display:grid; gap:12px; }
+    .panel { padding:16px; }
+    .panel h2 { margin:0 0 12px; font-size:14px; }
+    .status { padding:12px; border:2px solid #e6f3df; border-radius:13px; background:#f5fbf1; }
+    .status-title { margin:0 0 5px; font-size:14px; font-weight:850; }
+    .status-detail { margin:0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+    .actions .btn { padding-inline:8px; }
+    .moves-row { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:12px; }
+    .moves-row + .moves-row { margin-top:9px; }
+    .move-value { color:var(--ink); font-weight:800; }
+    .modal { position:fixed; z-index:10; inset:0; display:none; align-items:center; justify-content:center; padding:18px; background:#0009; }
+    .modal.open { display:flex; }
+    .dialog { width:min(350px,100%); padding:22px; border:2px solid var(--line); border-radius:18px; background:white; text-align:center; }
+    .dialog h2 { margin:0 0 7px; }
+    .dialog p { margin:0 0 15px; color:var(--muted); font-size:13px; }
+    .promotion-options { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .promotion-choice { display:grid; aspect-ratio:1; place-items:center; border:2px solid var(--line); border-radius:12px; background:white; cursor:pointer; font-size:40px; }
+    @media(max-width:800px) { .app{width:min(680px,100%);padding:15px 14px 26px}.game{grid-template-columns:1fr;gap:13px}.side{grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1} }
+    @media(max-width:480px) { .app{padding:12px 10px 24px}.setup{margin:18px auto;padding:20px}.board-frame{padding:6px;border-radius:16px}.board{border-radius:10px}.piece{font-size:clamp(29px,9vw,43px)}.side{grid-template-columns:1fr}.side .panel:first-child{grid-column:auto}.panel{padding:14px} }
   </style>
 </head>
 <body>
   <main class="app">
     <header>
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">♞</div>
-        <div>
-          <h1>SmartChess</h1>
-          <p class="subtitle">Choose a game and make your move.</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <span class="badge" id="header-badge">READY TO PLAY</span>
-        <button class="theme-button" id="theme-button" type="button">☀️ Light</button>
-      </div>
+      <div class="brand"><div class="mark" aria-hidden="true">♞</div><div><h1>SmartChess</h1><p class="subtitle">A friendly place to play and learn.</p></div></div>
     </header>
 
     <section class="screen active" id="setup-screen">
-      <div class="setup-card">
-        <h2>Set up your game</h2>
-        <p class="intro">Choose how you want to play. The chessboard appears when you start.</p>
-
+      <div class="card setup">
+        <h2>Ready to play?</h2>
+        <p class="intro">Choose a game, pick your challenge, and let's get started!</p>
         <div class="field">
-          <label for="mode-select">Who would you like to play?</label>
-          <select id="mode-select">
-            <option value="friends">A friend on this phone</option>
-            <option value="bot">The SmartChess bot</option>
-          </select>
-          <p class="help">Friend mode lets two players take turns on the same board. No pass screen.</p>
+          <label for="mode-select">Choose your game</label>
+          <select id="mode-select"><option value="friends">Play with a friend on this device</option><option value="bot">Play against the computer</option></select>
+          <p class="help">In friend mode, take turns on the same board. The board stays in one orientation.</p>
         </div>
-
         <div class="field" id="color-field" hidden>
-          <label for="color-select">Choose your color</label>
-          <select id="color-select">
-            <option value="w">I play White</option>
-            <option value="b">I play Black</option>
-          </select>
+          <label for="color-select">Your side</label>
+          <select id="color-select"><option value="w">White</option><option value="b">Black</option></select>
         </div>
-
         <div class="field" id="difficulty-field" hidden>
-          <label for="difficulty-select">Bot difficulty and approximate Elo</label>
+          <label for="difficulty-select">Choose a difficulty</label>
           <select id="difficulty-select">
-            <option value="1">1 · Sleepy Sloth — about 400 Elo</option>
-            <option value="2">2 · Curious Kitten — about 600 Elo</option>
-            <option value="3">3 · Happy Hopper — about 800 Elo</option>
-            <option value="4">4 · Clever Cub — about 1000 Elo</option>
-            <option value="5" selected>5 · Steady Scout — about 1200 Elo</option>
-            <option value="6">6 · Bright Badger — about 1400 Elo</option>
-            <option value="7">7 · Sharp Fox — about 1600 Elo</option>
-            <option value="8">8 · Wise Owl — about 1800 Elo</option>
-            <option value="9">9 · Chess Champion — about 2000 Elo</option>
-            <option value="10">10 · Grandmaster Bot — about 2200 Elo</option>
+            <option value="1">Very Easy — about 400 Elo</option><option value="2">Easy — about 600 Elo</option><option value="3">Beginner — about 800 Elo</option><option value="4">Casual — about 1,000 Elo</option><option value="5" selected>Normal — about 1,200 Elo</option><option value="6">Intermediate — about 1,400 Elo</option><option value="7">Hard — about 1,600 Elo</option><option value="8">Very Hard — about 1,800 Elo</option><option value="9">Expert — about 2,000 Elo</option><option value="10">Impossible — about 2,200 Elo</option>
           </select>
-          <p class="help">Elo values are rough labels only—not measured ratings. This lightweight bot has not been calibrated against rated players.</p>
+          <p class="help">Elo figures are rough labels, not measured ratings. This lightweight bot has not been rated against players.</p>
         </div>
-
-        <button class="button primary" id="start-button" type="button">Start game</button>
+        <button class="btn primary" id="start-button" type="button">Let's play!</button>
       </div>
     </section>
 
     <section class="screen" id="game-screen">
-      <div class="game-layout">
+      <div class="game">
         <section aria-label="Chess game">
-          <div class="player-card" id="black-card">
-            <div class="player-info">
-              <div class="player-icon" aria-hidden="true">♚</div>
-              <div>
-                <div class="player-name" id="black-name">Black</div>
-                <div class="player-caption" id="black-caption">Player 2</div>
-              </div>
-            </div>
-            <span class="turn" id="black-turn">Waiting</span>
-          </div>
-
-          <div class="board-frame">
-            <div class="board" id="board" role="grid" aria-label="Chessboard"></div>
-          </div>
-
-          <div class="board-hint">
-            <span id="board-hint-text">Tap a piece, then a highlighted square</span>
-            <span id="move-count">Move 1</span>
-          </div>
-
-          <div class="player-card" id="white-card">
-            <div class="player-info">
-              <div class="player-icon" aria-hidden="true">♔</div>
-              <div>
-                <div class="player-name" id="white-name">White</div>
-                <div class="player-caption" id="white-caption">Player 1</div>
-              </div>
-            </div>
-            <span class="turn" id="white-turn">To move</span>
-          </div>
+          <div class="card player" id="black-card"><div class="player-info"><div class="avatar" aria-hidden="true">♚</div><div><div class="player-name" id="black-name">Black</div><div class="player-caption" id="black-caption">Player 2</div></div></div><span class="turn" id="black-turn">Waiting</span></div>
+          <div class="board-frame"><div class="board" id="board" role="grid" aria-label="Chessboard"></div></div>
+          <div class="board-hint"><span id="board-hint-text">Tap a piece, then a highlighted square</span><span id="move-count">Move 1</span></div>
+          <div class="card player" id="white-card"><div class="player-info"><div class="avatar" aria-hidden="true">♔</div><div><div class="player-name" id="white-name">White</div><div class="player-caption" id="white-caption">Player 1</div></div></div><span class="turn" id="white-turn">To move</span></div>
         </section>
-
         <aside class="side">
-          <section class="panel">
-            <h2>Game status</h2>
-            <div class="status-box" aria-live="polite">
-              <p class="status-title" id="status-title">White to move</p>
-              <p class="status-detail" id="status-detail">Select a piece to see its legal moves.</p>
-            </div>
-            <div class="actions">
-              <button class="button" id="undo-button" type="button" disabled>↶ Undo</button>
-              <button class="button" id="new-game-button" type="button">＋ New game</button>
-            </div>
-            <button class="button" id="setup-button" type="button" style="width:100%;margin-top:8px">Change game setup</button>
-          </section>
-
-          <section class="panel">
-            <h2>Move tracker</h2>
-            <div class="moves-row"><span>Move number</span><span class="move-value" id="full-move">1</span></div>
-            <div class="moves-row"><span>Last move</span><span class="move-value" id="last-move">—</span></div>
-          </section>
+          <section class="card panel"><h2>Game status</h2><div class="status" aria-live="polite"><p class="status-title" id="status-title">White to move</p><p class="status-detail" id="status-detail">Tap one of your pieces to see its legal moves.</p></div><div class="actions"><button class="btn" id="undo-button" type="button" disabled>↶ Undo</button><button class="btn" id="new-game-button" type="button">＋ New game</button></div><button class="btn" id="setup-button" type="button" style="width:100%;margin-top:8px">Change game settings</button></section>
+          <section class="card panel"><h2>Move tracker</h2><div class="moves-row"><span>Move number</span><span class="move-value" id="full-move">1</span></div><div class="moves-row" style="margin-top:9px"><span>Last move</span><span class="move-value" id="last-move">—</span></div></section>
         </aside>
       </div>
     </section>
   </main>
 
-  <div class="promotion-modal" id="promotion-modal" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
-    <div class="promotion-dialog">
-      <h2 id="promotion-title">Promote your pawn</h2>
-      <p>Choose the piece you want.</p>
-      <div class="promotion-options" id="promotion-options"></div>
-      <button class="button" id="cancel-promotion" type="button" style="width:100%;margin-top:10px">Cancel</button>
-    </div>
-  </div>
+  <div class="modal" id="promotion-modal" role="dialog" aria-modal="true" aria-labelledby="promotion-title"><div class="dialog"><h2 id="promotion-title">Promote your pawn</h2><p>Choose a piece.</p><div class="promotion-options" id="promotion-options"></div><button class="btn" id="cancel-promotion" type="button" style="width:100%;margin-top:10px">Cancel</button></div></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script>
     (() => {
       "use strict";
-
       const $ = id => document.getElementById(id);
-
       if (typeof Chess === "undefined") {
-        $("status-title").textContent = "Chess rules could not load";
-        $("status-detail").textContent = "Check your internet connection and reload.";
+        alert("Chess rules could not load. Check your internet connection and reload.");
         return;
       }
-
       const game = new Chess();
-      const boardElement = $("board");
+      const glyphs = { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" };
+      let mode = "friends", humanColor = "w", botLevel = 5;
+      let selected = null, legal = [], botTimer = null, thinking = false, promoting = false;
+      const colorName = color => color === "w" ? "White" : "Black";
 
-      // Use filled chess glyphs and color them by side in CSS.
-      const pieces = {
-        w: { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" },
-        b: { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" }
-      };
-
-      let mode = "friends";
-      let humanColor = "w";
-      let botLevel = 5;
-      let selectedSquare = null;
-      let legalMoves = [];
-      let botTimer = null;
-      let botThinking = false;
-      let pendingPromotion = false;
-      let theme = "dark";
-
-      try {
-        theme = localStorage.getItem("smartchess-theme") || "dark";
-      } catch (_) {}
-
-      function botColor() {
-        return humanColor === "w" ? "b" : "w";
+      function show(screen) {
+        $("setup-screen").classList.toggle("active", screen === "setup-screen");
+        $("game-screen").classList.toggle("active", screen === "game-screen");
       }
-
-      function colorName(color) {
-        return color === "w" ? "White" : "Black";
+      function updateSetup() {
+        const bot = $("mode-select").value === "bot";
+        $("color-field").hidden = !bot;
+        $("difficulty-field").hidden = !bot;
       }
-
-      function applyTheme() {
-        document.documentElement.dataset.theme = theme;
-        $("theme-button").textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
-        $("theme-color").content = theme === "dark" ? "#101721" : "#f7fbf2";
-        try {
-          localStorage.setItem("smartchess-theme", theme);
-        } catch (_) {}
-      }
-
-      function showScreen(screenId) {
-        $("setup-screen").classList.toggle("active", screenId === "setup-screen");
-        $("game-screen").classList.toggle("active", screenId === "game-screen");
-      }
-
-      function updateSetupFields() {
-        const botSelected = $("mode-select").value === "bot";
-        $("color-field").hidden = !botSelected;
-        $("difficulty-field").hidden = !botSelected;
-      }
-
-      function findKingSquare(color) {
-        const position = game.board();
-        for (let row = 0; row < 8; row++) {
-          for (let col = 0; col < 8; col++) {
-            const piece = position[row][col];
-            if (piece && piece.type === "k" && piece.color === color) {
-              return "abcdefgh"[col] + (8 - row);
-            }
-          }
-        }
-        return null;
-      }
-
-      function renderBoard() {
-        boardElement.innerHTML = "";
-        const position = game.board();
-        const history = game.history({ verbose: true });
+      function render() {
+        const root = $("board");
+        root.innerHTML = "";
+        const position = game.board(), history = game.history({verbose:true});
         const last = history.length ? history[history.length - 1] : null;
-        const kingInCheck = game.in_check() ? findKingSquare(game.turn()) : null;
-
-        // Always draw ranks 8 to 1: the board never flips between players.
-        for (let row = 0; row < 8; row++) {
-          for (let col = 0; col < 8; col++) {
-            const squareName = "abcdefgh"[col] + (8 - row);
-            const piece = position[row][col];
-            const button = document.createElement("button");
-
-            button.type = "button";
-            button.className = "square " + ((row + col) % 2 === 0 ? "light" : "dark");
-            button.setAttribute("role", "gridcell");
-
-            if (squareName === selectedSquare) button.classList.add("selected");
-            if (last && (last.from === squareName || last.to === squareName)) button.classList.add("last");
-            if (squareName === kingInCheck) button.classList.add("in-check");
-
-            const destination = legalMoves.find(move => move.to === squareName);
-            if (destination) {
-              if (destination.captured || (piece && piece.color !== game.turn())) {
-                button.classList.add("capture");
-              } else {
-                const dot = document.createElement("span");
-                dot.className = "move-dot";
-                button.appendChild(dot);
-              }
-            }
-
-            if (col === 0) {
-              const rank = document.createElement("span");
-              rank.className = "coordinate rank";
-              rank.textContent = String(8 - row);
-              button.appendChild(rank);
-            }
-
-            if (row === 7) {
-              const file = document.createElement("span");
-              file.className = "coordinate file";
-              file.textContent = "abcdefgh"[col];
-              button.appendChild(file);
-            }
-
-            if (piece) {
-              const glyph = document.createElement("span");
-              glyph.className = "piece " + (piece.color === "w" ? "white" : "black");
-              glyph.textContent = pieces[piece.color][piece.type];
-              button.appendChild(glyph);
-              button.setAttribute("aria-label", colorName(piece.color) + " piece on " + squareName);
-            } else {
-              button.setAttribute("aria-label", "Empty square " + squareName);
-            }
-
-            button.addEventListener("click", () => handleSquareTap(squareName));
-            boardElement.appendChild(button);
-          }
+        let checkedKing = null;
+        if (game.in_check()) {
+          const b = game.board();
+          for (let r=0;r<8;r++) for (let c=0;c<8;c++) if (b[r][c] && b[r][c].type === "k" && b[r][c].color === game.turn()) checkedKing = "abcdefgh"[c] + (8-r);
         }
-
-        updateGameInfo();
+        // Fixed orientation: rank 8 remains at the top in every mode.
+        for (let row=0; row<8; row++) for (let col=0; col<8; col++) {
+          const sq = "abcdefgh"[col] + (8-row), piece = position[row][col];
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "square " + ((row+col)%2===0 ? "light" : "dark");
+          cell.setAttribute("role","gridcell");
+          if (sq === selected) cell.classList.add("selected");
+          if (last && (last.from === sq || last.to === sq)) cell.classList.add("last");
+          if (sq === checkedKing) cell.classList.add("in-check");
+          const destination = legal.find(m => m.to === sq);
+          if (destination) {
+            if (destination.captured || (piece && piece.color !== game.turn())) cell.classList.add("capture");
+            else { const dot=document.createElement("span"); dot.className="dot"; cell.appendChild(dot); }
+          }
+          if (col===0) { const rank=document.createElement("span"); rank.className="coord rank"; rank.textContent=String(8-row); cell.appendChild(rank); }
+          if (row===7) { const file=document.createElement("span"); file.className="coord file"; file.textContent="abcdefgh"[col]; cell.appendChild(file); }
+          if (piece) {
+            const icon=document.createElement("span"); icon.className="piece "+(piece.color==="w"?"white":"black"); icon.textContent=glyphs[piece.type]; cell.appendChild(icon);
+            cell.setAttribute("aria-label",colorName(piece.color)+" piece on "+sq);
+          } else cell.setAttribute("aria-label","Empty square "+sq);
+          cell.addEventListener("click",()=>tapSquare(sq)); root.appendChild(cell);
+        }
+        updateInfo();
       }
-
-      function handleSquareTap(square) {
-        if (pendingPromotion || botThinking || game.game_over()) return;
-        if (mode === "bot" && game.turn() === botColor()) return;
-
-        const tappedPiece = game.get(square);
-
-        if (selectedSquare) {
-          const matchingMoves = legalMoves.filter(move => move.to === square);
-          if (matchingMoves.length) {
-            if (matchingMoves.some(move => move.flags.includes("p"))) {
-              openPromotionDialog(selectedSquare, square, game.turn());
-            } else {
-              makeMove(selectedSquare, square);
-            }
+      function tapSquare(sq) {
+        if (promoting || thinking || game.game_over()) return;
+        if (mode === "bot" && game.turn() !== humanColor) return;
+        const target = game.get(sq);
+        if (selected) {
+          const options = legal.filter(m=>m.to===sq);
+          if (options.length) {
+            if (options.some(m=>m.flags.includes("p"))) openPromotion(selected,sq,game.turn());
+            else makeMove(selected,sq);
             return;
           }
         }
-
-        if (tappedPiece && tappedPiece.color === game.turn()) {
-          selectedSquare = square;
-          legalMoves = game.moves({ square, verbose: true });
-        } else {
-          selectedSquare = null;
-          legalMoves = [];
-        }
-
-        renderBoard();
+        if (target && target.color===game.turn()) { selected=sq; legal=game.moves({square:sq,verbose:true}); }
+        else { selected=null; legal=[]; }
+        render();
       }
-
-      function makeMove(from, to, promotion) {
-        const move = game.move({
-          from,
-          to,
-          promotion: promotion || "q"
-        });
-
-        selectedSquare = null;
-        legalMoves = [];
-        pendingPromotion = false;
-        $("promotion-modal").classList.remove("open");
-
-        if (move) {
-          renderBoard();
-          scheduleBotMove();
-        }
+      function makeMove(from,to,promotion) {
+        const move=game.move({from,to,promotion:promotion||"q"});
+        selected=null; legal=[]; promoting=false; $("promotion-modal").classList.remove("open");
+        if (move) { render(); scheduleBot(); }
       }
-
-      function openPromotionDialog(from, to, color) {
-        pendingPromotion = true;
-        const choices = $("promotion-options");
-        choices.innerHTML = "";
-
-        ["q", "r", "b", "n"].forEach(type => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "promotion-choice";
-          button.textContent = pieces[color][type];
-          button.setAttribute("aria-label", "Promote to " + type);
-
-          button.addEventListener("click", () => {
-            makeMove(from, to, type);
-          });
-
-          choices.appendChild(button);
+      function openPromotion(from,to,color) {
+        promoting=true; const list=$("promotion-options"); list.innerHTML="";
+        ["q","r","b","n"].forEach(type=>{
+          const button=document.createElement("button"); button.type="button"; button.className="promotion-choice";
+          button.textContent=glyphs[type]; button.style.color=color==="w"?"#fff":"#28323a";
+          button.addEventListener("click",()=>makeMove(from,to,type)); list.appendChild(button);
         });
-
         $("promotion-modal").classList.add("open");
       }
-
-      function chooseBotMove(level) {
-        const moves = game.moves({ verbose: true });
-        if (!moves.length) return null;
-
-        if (level === 1) {
-          const randomMove = moves[Math.floor(Math.random() * moves.length)];
-          return { from: randomMove.from, to: randomMove.to, promotion: "q" };
+      function evaluate(pos) {
+        const values={p:100,n:320,b:330,r:500,q:900,k:0}; let score=0; const b=pos.board();
+        for(let r=0;r<8;r++) for(let c=0;c<8;c++) if(b[r][c]) {
+          let v=values[b[r][c].type]; if((c===3||c===4)&&(r===3||r===4)) v+=12;
+          score += b[r][c].color==="w"?v:-v;
         }
-
-        // Higher levels search further and make fewer intentionally weaker choices.
-        const depth = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2][level - 1];
-        const tolerance = [0, 500, 300, 180, 110, 65, 35, 18, 8, 0][level - 1];
-        const botIsWhite = botColor() === "w";
-        const scored = [];
-        let best = botIsWhite ? -Infinity : Infinity;
-
-        for (const move of moves) {
-          const next = new Chess(game.fen());
-          next.move({ from: move.from, to: move.to, promotion: "q" });
-          const score = search(next, depth, -Infinity, Infinity);
-          scored.push({ move, score });
-          best = botIsWhite ? Math.max(best, score) : Math.min(best, score);
-        }
-
-        const candidates = scored.filter(item =>
-          botIsWhite
-            ? item.score >= best - tolerance
-            : item.score <= best + tolerance
-        );
-
-        const choice = candidates[Math.floor(Math.random() * candidates.length)] || scored[0];
-        return { from: choice.move.from, to: choice.move.to, promotion: "q" };
-      }
-
-      function search(position, depth, alpha, beta) {
-        if (position.in_checkmate()) {
-          return position.turn() === "w" ? -100000 - depth : 100000 + depth;
-        }
-
-        if (position.in_draw() || depth <= 0) {
-          return evaluate(position);
-        }
-
-        const moves = position.moves({ verbose: true });
-
-        if (position.turn() === "w") {
-          let best = -Infinity;
-          for (const move of moves) {
-            const next = new Chess(position.fen());
-            next.move({ from: move.from, to: move.to, promotion: "q" });
-            best = Math.max(best, search(next, depth - 1, alpha, beta));
-            alpha = Math.max(alpha, best);
-            if (beta <= alpha) break;
-          }
-          return best;
-        }
-
-        let best = Infinity;
-        for (const move of moves) {
-          const next = new Chess(position.fen());
-          next.move({ from: move.from, to: move.to, promotion: "q" });
-          best = Math.min(best, search(next, depth - 1, alpha, beta));
-          beta = Math.min(beta, best);
-          if (beta <= alpha) break;
-        }
-        return best;
-      }
-
-      function evaluate(position) {
-        const value = { p:100, n:320, b:330, r:500, q:900, k:0 };
-        const board = position.board();
-        let score = 0;
-
-        for (let row = 0; row < 8; row++) {
-          for (let col = 0; col < 8; col++) {
-            const piece = board[row][col];
-            if (!piece) continue;
-
-            let points = value[piece.type];
-            if ((col === 3 || col === 4) && (row === 3 || row === 4)) points += 12;
-            score += piece.color === "w" ? points : -points;
-          }
-        }
-
         return score;
       }
-
-      function scheduleBotMove() {
-        if (mode !== "bot" || game.game_over() || game.turn() !== botColor()) return;
-
-        botThinking = true;
-        updateGameInfo();
-
-        botTimer = setTimeout(() => {
-          botTimer = null;
-
-          if (mode !== "bot" || game.game_over() || game.turn() !== botColor()) {
-            botThinking = false;
-            updateGameInfo();
-            return;
-          }
-
-          const move = chooseBotMove(botLevel);
-          if (move) game.move(move);
-          botThinking = false;
-          renderBoard();
-        }, 160);
-      }
-
-      function updateGameInfo() {
-        const turn = game.turn();
-        const history = game.history({ verbose: true });
-        const over = game.game_over();
-
-        $("white-card").classList.toggle("active", !over && turn === "w");
-        $("black-card").classList.toggle("active", !over && turn === "b");
-        $("white-turn").textContent = !over && turn === "w" ? "To move" : "Waiting";
-        $("black-turn").textContent = botThinking
-          ? "Thinking…"
-          : (!over && turn === "b" ? "To move" : "Waiting");
-
-        $("white-name").textContent =
-          mode === "bot" && humanColor === "b" ? "Bot — White" : "White";
-        $("black-name").textContent =
-          mode === "bot" && humanColor === "w" ? "Bot — Black" : "Black";
-
-        $("white-caption").textContent =
-          mode === "friends"
-            ? "Player 1"
-            : (humanColor === "w" ? "You" : "Bot");
-
-        $("black-caption").textContent =
-          mode === "friends"
-            ? "Player 2"
-            : (humanColor === "b" ? "You" : "Bot · Level " + botLevel);
-
-        $("header-badge").textContent =
-          mode === "friends" ? "FRIEND GAME" : "BOT · LEVEL " + botLevel;
-
-        $("board-hint-text").textContent =
-          mode === "friends"
-            ? "Take turns on the same, fixed board"
-            : "Tap your piece, then a highlighted square";
-
-        $("move-count").textContent = "Move " + game.move_number();
-        $("full-move").textContent = String(game.move_number());
-
-        const last = history.length ? history[history.length - 1] : null;
-        $("last-move").textContent = last ? last.san : "—";
-        $("undo-button").disabled = history.length === 0 || botThinking;
-
-        if (game.in_checkmate()) {
-          $("status-title").textContent =
-            colorName(turn === "w" ? "b" : "w") + " wins!";
-          $("status-detail").textContent = colorName(turn) + " is checkmated.";
-        } else if (game.in_draw()) {
-          $("status-title").textContent = "Draw";
-          $("status-detail").textContent = game.in_stalemate()
-            ? "Stalemate — no legal moves remain."
-            : "The game ended in a draw.";
-        } else if (botThinking) {
-          $("status-title").textContent = "Bot is thinking…";
-          $("status-detail").textContent = "Choosing a legal move.";
-        } else {
-          $("status-title").textContent =
-            colorName(turn) + (game.in_check() ? " is in check" : " to move");
-          $("status-detail").textContent = game.in_check()
-            ? "The king is in check. Find a safe move."
-            : "Tap one of your pieces to see its legal moves.";
+      function search(pos,depth,alpha,beta) {
+        if(pos.in_checkmate()) return pos.turn()==="w"?-100000-depth:100000+depth;
+        if(pos.in_draw()||depth<=0) return evaluate(pos);
+        const moves=pos.moves({verbose:true});
+        if(pos.turn()==="w") {
+          let best=-Infinity;
+          for(const m of moves) { const n=new Chess(pos.fen()); n.move({from:m.from,to:m.to,promotion:"q"}); best=Math.max(best,search(n,depth-1,alpha,beta)); alpha=Math.max(alpha,best); if(beta<=alpha) break; }
+          return best;
         }
+        let best=Infinity;
+        for(const m of moves) { const n=new Chess(pos.fen()); n.move({from:m.from,to:m.to,promotion:"q"}); best=Math.min(best,search(n,depth-1,alpha,beta)); beta=Math.min(beta,best); if(beta<=alpha) break; }
+        return best;
       }
-
+      function pickBotMove() {
+        const moves=game.moves({verbose:true}); if(!moves.length) return null;
+        if(botLevel===1) { const m=moves[Math.floor(Math.random()*moves.length)]; return {from:m.from,to:m.to,promotion:"q"}; }
+        const depths=[0,0,0,0,1,1,1,2,2,2], tolerances=[0,500,300,180,110,65,35,18,8,0];
+        const botWhite=humanColor==="b", scored=[]; let best=botWhite?-Infinity:Infinity;
+        for(const m of moves) { const p=new Chess(game.fen()); p.move({from:m.from,to:m.to,promotion:"q"}); const score=search(p,depths[botLevel-1],-Infinity,Infinity); scored.push({m,score}); best=botWhite?Math.max(best,score):Math.min(best,score); }
+        const tol=tolerances[botLevel-1]; const candidates=scored.filter(x=>botWhite?x.score>=best-tol:x.score<=best+tol);
+        const chosen=candidates[Math.floor(Math.random()*candidates.length)]||scored[0];
+        return {from:chosen.m.from,to:chosen.m.to,promotion:"q"};
+      }
+      function scheduleBot() {
+        if(mode!=="bot"||game.game_over()||game.turn()===humanColor) return;
+        thinking=true; updateInfo();
+        botTimer=setTimeout(()=>{botTimer=null; if(mode==="bot"&&!game.game_over()&&game.turn()!==humanColor){const m=pickBotMove();if(m)game.move(m);} thinking=false;render();},180);
+      }
+      function updateInfo() {
+        const turn=game.turn(), history=game.history({verbose:true}), over=game.game_over();
+        $("white-card").classList.toggle("active",!over&&turn==="w");
+        $("black-card").classList.toggle("active",!over&&turn==="b");
+        $("white-turn").textContent=!over&&turn==="w"?"To move":"Waiting";
+        $("black-turn").textContent=thinking?"Thinking…":(!over&&turn==="b"?"To move":"Waiting");
+        $("white-name").textContent=mode==="bot"&&humanColor==="b"?"Computer — White":"White";
+        $("black-name").textContent=mode==="bot"&&humanColor==="w"?"Computer — Black":"Black";
+        $("white-caption").textContent=mode==="friends"?"Player 1":(humanColor==="w"?"You":"Computer opponent");
+        $("black-caption").textContent=mode==="friends"?"Player 2":(humanColor==="b"?"You":"Computer · Level "+botLevel);
+        $("board-hint-text").textContent=mode==="friends"?"Take turns on the same fixed board":"Tap your piece, then a highlighted square";
+        $("move-count").textContent="Move "+game.move_number(); $("full-move").textContent=String(game.move_number());
+        $("last-move").textContent=history.length?history[history.length-1].san:"—";
+        $("undo-button").disabled=!history.length||thinking;
+        if(game.in_checkmate()) { $("status-title").textContent=colorName(turn==="w"?"b":"w")+" wins!"; $("status-detail").textContent=colorName(turn)+" is checkmated."; }
+        else if(game.in_draw()) { $("status-title").textContent="Game drawn"; $("status-detail").textContent=game.in_stalemate()?"Stalemate — no legal moves remain.":"The game ended in a draw."; }
+        else if(thinking) { $("status-title").textContent="Computer is thinking…"; $("status-detail").textContent="Choosing a legal move."; }
+        else { $("status-title").textContent=colorName(turn)+(game.in_check()?" is in check":" to move"); $("status-detail").textContent=game.in_check()?"The king is in check. Find a safe move.":"Tap one of your pieces to see its legal moves."; }
+      }
       function startGame() {
-        mode = $("mode-select").value;
-        humanColor = $("color-select").value;
-        botLevel = Number($("difficulty-select").value);
-        clearTimeout(botTimer);
-        botTimer = null;
-        botThinking = false;
-        game.reset();
-        selectedSquare = null;
-        legalMoves = [];
-        pendingPromotion = false;
-        $("promotion-modal").classList.remove("open");
-        showScreen("game-screen");
-        renderBoard();
-        scheduleBotMove();
+        mode=$("mode-select").value; humanColor=$("color-select").value; botLevel=Number($("difficulty-select").value);
+        clearTimeout(botTimer); botTimer=null; thinking=false; game.reset(); selected=null; legal=[]; promoting=false;
+        $("promotion-modal").classList.remove("open"); show("game-screen"); render(); scheduleBot();
       }
-
-      function undoMove() {
-        if (!game.history().length || botThinking) return;
-
-        clearTimeout(botTimer);
-        botTimer = null;
-        selectedSquare = null;
-        legalMoves = [];
-        pendingPromotion = false;
-        $("promotion-modal").classList.remove("open");
-
-        if (mode === "bot") {
-          // After a complete human/bot turn, undo both plies.
-          if (game.turn() === humanColor && game.history().length >= 2) {
-            game.undo();
-            game.undo();
-          } else {
-            game.undo();
-          }
-        } else {
-          game.undo();
-        }
-
-        renderBoard();
-        scheduleBotMove();
+      function undo() {
+        if(!game.history().length||thinking) return;
+        clearTimeout(botTimer); botTimer=null; selected=null; legal=[]; promoting=false; $("promotion-modal").classList.remove("open");
+        if(mode==="bot") { if(game.turn()===humanColor&&game.history().length>=2){game.undo();game.undo();} else game.undo(); }
+        else game.undo();
+        render(); scheduleBot();
       }
-
-      $("mode-select").addEventListener("change", updateSetupFields);
-      $("start-button").addEventListener("click", startGame);
-      $("new-game-button").addEventListener("click", startGame);
-      $("setup-button").addEventListener("click", () => {
-        clearTimeout(botTimer);
-        botTimer = null;
-        botThinking = false;
-        showScreen("setup-screen");
-      });
-      $("undo-button").addEventListener("click", undoMove);
-
-      $("theme-button").addEventListener("click", () => {
-        theme = theme === "dark" ? "light" : "dark";
-        applyTheme();
-      });
-
-      $("cancel-promotion").addEventListener("click", () => {
-        pendingPromotion = false;
-        selectedSquare = null;
-        legalMoves = [];
-        $("promotion-modal").classList.remove("open");
-        renderBoard();
-      });
-
-      applyTheme();
-      updateSetupFields();
+      $("mode-select").addEventListener("change",updateSetup);
+      $("start-button").addEventListener("click",startGame);
+      $("new-game-button").addEventListener("click",startGame);
+      $("setup-button").addEventListener("click",()=>{clearTimeout(botTimer);botTimer=null;thinking=false;show("setup-screen");});
+      $("undo-button").addEventListener("click",undo);
+      $("cancel-promotion").addEventListener("click",()=>{promoting=false;selected=null;legal=[];$("promotion-modal").classList.remove("open");render();});
+      updateSetup();
     })();
   </script>
 </body>
