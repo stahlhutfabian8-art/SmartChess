@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "Chess Bot & Friends",
+  "short_name": "Chess",
+  "description": "Play chess with a friend or against the computer.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f9f5",
+  "theme_color": "#58cc02",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
